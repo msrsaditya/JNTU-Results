@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: jntu-results-dashboard
+    name: jntugv
     runtime: docker
     plan: free
     region: singapore

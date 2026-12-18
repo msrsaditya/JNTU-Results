@@ -2,6 +2,11 @@
 
 FROM node:22-bookworm-slim AS builder
 
+# better-sqlite3 may invoke node-gyp during npm ci; give it Python and a C/C++ toolchain.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app/web
 
 COPY web/package.json web/package-lock.json ./

@@ -63,8 +63,8 @@ The repository includes a multi-stage `Dockerfile`, a `.dockerignore`, and a Ren
 1. Sign up at <https://dashboard.render.com/register> using GitHub (no payment method required).
 2. Click **New → Blueprint**.
 3. Connect the `msrsaditya/JNTU-Results` repository, keep branch `main`, and click **Deploy Blueprint**.
-4. Render reads `render.yaml` and creates the `jntu-results-dashboard` free Docker web service. If that name is already taken, change `name` in `render.yaml`, push, and apply the Blueprint again.
-5. When the build finishes, open `https://<service-name>.onrender.com`.
+4. Render reads `render.yaml` and creates the `jntugv` free Docker web service.
+5. When the build finishes, open `https://jntugv.onrender.com`.
 
 ### Option B: Manual web service
 
@@ -84,7 +84,7 @@ The repository includes a multi-stage `Dockerfile`, a `.dockerignore`, and a Ren
   ```
 
   Use `docker.io/<dockerhub-user>/jntu-results-dashboard:latest` as the image URL, the **Free** instance type, health check path `/`, and `RESULTS_DB_PATH=/app/Results.db`.
-- To avoid the one-minute cold start, create a free HTTP monitor (for example UptimeRobot) that requests `https://<service-name>.onrender.com/` every 5 minutes. Keep only one free service awake; a 31-day month is 744 hours, just under the 750-hour monthly allowance.
+- To avoid the one-minute cold start, create a free HTTP monitor (for example UptimeRobot) that requests `https://jntugv.onrender.com/` every 5 minutes. Keep only one free service awake; a 31-day month is 744 hours, just under the 750-hour monthly allowance.
 
 ## Routes and features
 
