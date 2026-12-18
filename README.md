@@ -13,6 +13,14 @@ pinned: false
 
 This is a full-stack data pipeline designed to scrape student results from the JNTU web portal, extract personal data from administrative PDFs, store structured data in SQLite, and visualize academic performance via an interactive Streamlit dashboard and a standalone Next.js web dashboard.
 
+## Live Dashboards
+
+| Dashboard | URL | Description |
+| --- | --- | --- |
+| **Next.js Dashboard** (new) | <https://jntugv-results.onrender.com> | Standalone Next.js 16 dashboard (`web/`) hosted on Render's free tier |
+| **Streamlit Dashboard** (original) | <https://msrsaditya-jntu-results.hf.space/> | Original Streamlit dashboard (`app.py`) hosted on Hugging Face Spaces |
+| **Streamlit Short Link** | <https://is.gd/jnturesults> | Short URL that redirects to the Hugging Face Streamlit dashboard above |
+
 ## Overview
 
 This system automates the processing of JNTU (R20 Regulation) results. It handles the complexity of "Regular", "Honors", and "Minors" degree classifications, tracks backlogs across supplementary exams, and generates deep insights into student and batch performance.
