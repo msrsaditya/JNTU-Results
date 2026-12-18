@@ -9,7 +9,7 @@ import pdfplumber
 
 try:
     import pymupdf
-except ImportError:  # Compatibility with older PyMuPDF releases that expose fitz.
+except ImportError:
     import fitz as pymupdf
 
 INPUT_PDF_FILE = "JNTU IT.pdf"
@@ -24,12 +24,14 @@ logger = logging.getLogger("Extract")
 def sanitize_address_text(address_text):
     if not address_text:
         return "-"
-    address_text = address_text.replace('\n', ' ').strip()
+    address_text = address_text.replace("\n", " ").strip()
     if not address_text:
         return "-"
-    address_text = re.sub(r'Valid up to\s+[A-Za-z]+\s+\d{4}', '', address_text, flags=re.IGNORECASE)
+    address_text = re.sub(
+        r"Valid up to\s+[A-Za-z]+\s+\d{4}", "", address_text, flags=re.IGNORECASE
+    )
     address_text = address_text.replace("PRINCIPAL", "").strip()
-    address_text = re.sub(r'\s+', ' ', address_text).strip()
+    address_text = re.sub(r"\s+", " ", address_text).strip()
     return address_text if address_text else "-"
 
 
@@ -44,7 +46,6 @@ def format_date_string(date_string):
 
 
 def choose_best_image(images):
-    """Pick the largest portrait-ish image, rejecting tiny images and wide logos."""
     best_image = None
     max_pixel_area = 0
     for image in images:
@@ -67,16 +68,17 @@ def choose_best_image(images):
 
 
 def parse_student_record(raw_text):
-    """Parse a single student page. Returns None when no valid roll number is present."""
     if not raw_text:
         return None
-    roll_no_match = re.search(r'Roll\s*No:\s*([A-Z0-9]+)', raw_text, re.IGNORECASE)
+    roll_no_match = re.search(r"Roll\s*No:\s*([A-Z0-9]+)", raw_text, re.IGNORECASE)
     if not roll_no_match:
         return None
     roll_number = roll_no_match.group(1).strip()
 
     name = "-"
-    name_match = re.search(r'Phone:[^\n]*\n(.*?)\n?\s*Course:', raw_text, re.DOTALL | re.IGNORECASE)
+    name_match = re.search(
+        r"Phone:[^\n]*\n(.*?)\n?\s*Course:", raw_text, re.DOTALL | re.IGNORECASE
+    )
     if name_match:
         name = name_match.group(1)
     else:
@@ -87,31 +89,39 @@ def parse_student_record(raw_text):
                 if not candidate.lower().startswith(("roll no", "blood group", "dob")):
                     name = candidate
                 break
-    name = re.sub(r'\s+', ' ', name).strip() or "-"
+    name = re.sub(r"\s+", " ", name).strip() or "-"
 
-    course_match = re.search(r'Course:\s*([^\n]*)', raw_text, re.IGNORECASE)
+    course_match = re.search(r"Course:\s*([^\n]*)", raw_text, re.IGNORECASE)
     course_name = course_match.group(1).strip() if course_match else "-"
 
-    blood_group_match = re.search(r'Blood\s*Group:\s*([^\n]*)', raw_text, re.IGNORECASE)
+    blood_group_match = re.search(r"Blood\s*Group:\s*([^\n]*)", raw_text, re.IGNORECASE)
     blood_group = blood_group_match.group(1).strip() if blood_group_match else "-"
-    if not blood_group or "DOB" in blood_group.upper() or not re.fullmatch(r'(?:A|B|AB|O)[+-]', blood_group.upper()):
+    if (
+        not blood_group
+        or "DOB" in blood_group.upper()
+        or not re.fullmatch(r"(?:A|B|AB|O)[+-]", blood_group.upper())
+    ):
         blood_group = "-"
 
-    dob_match = re.search(r'DOB:\s*(\d{1,2}/\d{1,2}/\d{4})', raw_text, re.IGNORECASE)
+    dob_match = re.search(r"DOB:\s*(\d{1,2}/\d{1,2}/\d{4})", raw_text, re.IGNORECASE)
     raw_dob = dob_match.group(1).strip() if dob_match else ""
     formatted_dob = format_date_string(raw_dob)
 
-    phone_match = re.search(r'Ph\.?\s*No\.?:?\s*([\d\s-]{10,})', raw_text, re.IGNORECASE)
+    phone_match = re.search(
+        r"Ph\.?\s*No\.?:?\s*([\d\s-]{10,})", raw_text, re.IGNORECASE
+    )
     phone_number = "-"
     if phone_match:
-        digits_only = re.sub(r'\D', '', phone_match.group(1))
+        digits_only = re.sub(r"\D", "", phone_match.group(1))
         if len(digits_only) >= 10:
             phone_number = digits_only
 
-    address_match = re.search(r'PRINCIPAL\s+(.*?)\s+Ph\.?\s*No\.?:', raw_text, re.DOTALL | re.IGNORECASE)
+    address_match = re.search(
+        r"PRINCIPAL\s+(.*?)\s+Ph\.?\s*No\.?:", raw_text, re.DOTALL | re.IGNORECASE
+    )
     if not address_match:
         address_match = re.search(
-            r'Valid\s+up\s+to\s+[^\n]+\s+(.*?)\s+Ph\.?\s*No\.?:',
+            r"Valid\s+up\s+to\s+[^\n]+\s+(.*?)\s+Ph\.?\s*No\.?:",
             raw_text,
             re.DOTALL | re.IGNORECASE,
         )
@@ -148,11 +158,15 @@ def extract_student_data(pdf_source_path):
                 continue
             record = parse_student_record(raw_text)
             if not record:
-                logger.warning(f"Skipping page {page_index + 1}: missing or invalid Roll No")
+                logger.warning(
+                    f"Skipping page {page_index + 1}: missing or invalid Roll No"
+                )
                 continue
             roll_number = record["Roll No"]
             if roll_number in seen_rolls:
-                logger.warning(f"Skipping page {page_index + 1}: duplicate Roll No {roll_number}")
+                logger.warning(
+                    f"Skipping page {page_index + 1}: duplicate Roll No {roll_number}"
+                )
                 continue
             seen_rolls.add(roll_number)
             extracted_records.append(record)
@@ -165,7 +179,9 @@ def extract_student_data(pdf_source_path):
                     try:
                         images.append(pdf_image_doc.extract_image(xref_id))
                     except Exception as e:
-                        logger.warning(f"Failed extracting image on page {page_index + 1}: {e}")
+                        logger.warning(
+                            f"Failed extracting image on page {page_index + 1}: {e}"
+                        )
                 best_image = choose_best_image(images)
                 if best_image:
                     image_file_name = f"{roll_number}.{best_image['ext']}"
@@ -173,15 +189,23 @@ def extract_student_data(pdf_source_path):
                     with open(image_save_path, "wb") as img_file:
                         img_file.write(best_image["image"])
                 else:
-                    logger.warning(f"No suitable student photo found on page {page_index + 1} for {roll_number}")
+                    logger.warning(
+                        f"No suitable student photo found on page {page_index + 1} for {roll_number}"
+                    )
             except Exception as e:
-                logger.warning(f"Failed processing photo for {roll_number} on page {page_index + 1}: {e}")
+                logger.warning(
+                    f"Failed processing photo for {roll_number} on page {page_index + 1}: {e}"
+                )
     pdf_image_doc.close()
     return extracted_records
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s', datefmt='%H:%M:%S')
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        datefmt="%H:%M:%S",
+    )
     os.makedirs(OUTPUT_DIRECTORY, exist_ok=True)
     student_data = extract_student_data(INPUT_PDF_FILE)
     dataframe = pd.DataFrame(student_data, columns=CSV_COLUMNS)

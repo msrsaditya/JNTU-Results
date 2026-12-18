@@ -6,6 +6,7 @@ test-results/
 playwright-report/
 blob-report/
 next-env.d.ts
+AGENTS.md
 *.tsbuildinfo
 .impeccable/review/
 .DS_Store

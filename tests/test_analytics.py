@@ -1,6 +1,6 @@
 import pandas as pd
 
-from analytics import compute_subject_statistics, compute_sgpa_trend, is_pure_subject
+from analytics import compute_sgpa_trend, compute_subject_statistics, is_pure_subject
 
 
 def test_is_pure_subject_filters_labs_and_projects():
@@ -11,17 +11,52 @@ def test_is_pure_subject_filters_labs_and_projects():
 
 
 def test_subject_statistics_use_best_attempt_per_student():
-    df = pd.DataFrame([
-        # Student A fails twice then clears with 10: should count as one passing student.
-        {"hall_ticket": "A", "subject_name": "Maths", "subject_type": "REGULAR", "grade": "F", "grade_points": 0},
-        {"hall_ticket": "A", "subject_name": "Maths", "subject_type": "REGULAR", "grade": "F", "grade_points": 0},
-        {"hall_ticket": "A", "subject_name": "Maths", "subject_type": "REGULAR", "grade": "A+", "grade_points": 10},
-        # Student B never clears: one failing student.
-        {"hall_ticket": "B", "subject_name": "Maths", "subject_type": "REGULAR", "grade": "F", "grade_points": 0},
-        # Lab and CMP rows should not affect stats.
-        {"hall_ticket": "A", "subject_name": "Maths Lab", "subject_type": "REGULAR", "grade": "A", "grade_points": 9},
-        {"hall_ticket": "B", "subject_name": "Maths", "subject_type": "REGULAR", "grade": "CMP", "grade_points": "-"},
-    ])
+    df = pd.DataFrame(
+        [
+            {
+                "hall_ticket": "A",
+                "subject_name": "Maths",
+                "subject_type": "REGULAR",
+                "grade": "F",
+                "grade_points": 0,
+            },
+            {
+                "hall_ticket": "A",
+                "subject_name": "Maths",
+                "subject_type": "REGULAR",
+                "grade": "F",
+                "grade_points": 0,
+            },
+            {
+                "hall_ticket": "A",
+                "subject_name": "Maths",
+                "subject_type": "REGULAR",
+                "grade": "A+",
+                "grade_points": 10,
+            },
+            {
+                "hall_ticket": "B",
+                "subject_name": "Maths",
+                "subject_type": "REGULAR",
+                "grade": "F",
+                "grade_points": 0,
+            },
+            {
+                "hall_ticket": "A",
+                "subject_name": "Maths Lab",
+                "subject_type": "REGULAR",
+                "grade": "A",
+                "grade_points": 9,
+            },
+            {
+                "hall_ticket": "B",
+                "subject_name": "Maths",
+                "subject_type": "REGULAR",
+                "grade": "CMP",
+                "grade_points": "-",
+            },
+        ]
+    )
     stats = compute_subject_statistics(df)
     assert len(stats) == 1
     row = stats.iloc[0]
@@ -36,7 +71,15 @@ def test_subject_statistics_use_best_attempt_per_student():
 def test_subject_statistics_empty_input():
     stats = compute_subject_statistics(pd.DataFrame())
     assert stats.empty
-    assert list(stats.columns) == ['Subject', 'Type', 'Avg CGPA', 'Max CGPA', 'Students', 'Failures', 'Fail Rate']
+    assert list(stats.columns) == [
+        "Subject",
+        "Type",
+        "Avg CGPA",
+        "Max CGPA",
+        "Students",
+        "Failures",
+        "Fail Rate",
+    ]
 
 
 def test_compute_sgpa_trend_ignores_zero_and_na_semesters():

@@ -50,7 +50,10 @@ def test_parse_student_record_missing_fields_use_dash():
 
 
 def test_sanitize_address_and_dates():
-    assert sanitize_address_text("Valid up to August 2025\n1 MAIN ROAD PRINCIPAL") == "1 MAIN ROAD"
+    assert (
+        sanitize_address_text("Valid up to August 2025\n1 MAIN ROAD PRINCIPAL")
+        == "1 MAIN ROAD"
+    )
     assert sanitize_address_text("") == "-"
     assert format_date_string("1/28/2003") == "28-01-2003"
     assert format_date_string("not-a-date") == "-"
@@ -64,8 +67,13 @@ def test_choose_best_image_rejects_logos_and_picks_portrait():
         {"width": 120, "height": 140, "ext": "jpeg", "image": b"photo", "area": 16800},
         {"width": 100, "height": 100, "ext": "jpeg", "image": b"square", "area": 10000},
     ]
-    # 200x200 square is valid but larger; use a clearly wide banner to test rejection.
-    images[0] = {"width": 400, "height": 100, "ext": "p", "image": b"banner", "area": 40000}
+    images[0] = {
+        "width": 400,
+        "height": 100,
+        "ext": "p",
+        "image": b"banner",
+        "area": 40000,
+    }
     best = choose_best_image(images)
     assert best["image"] == b"photo"
     assert choose_best_image([]) is None

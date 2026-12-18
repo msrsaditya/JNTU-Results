@@ -1,9 +1,5 @@
-import warnings
-
 import plotly.graph_objects as go
 import pytest
-
-warnings.filterwarnings("ignore")
 
 import app
 
@@ -18,7 +14,9 @@ def test_clean_status_handles_not_awarded_and_na():
 
 
 def test_escape_and_display_helpers():
-    assert app.esc('<script>"x"</script>') == "&lt;script&gt;&quot;x&quot;&lt;/script&gt;"
+    assert (
+        app.esc('<script>"x"</script>') == "&lt;script&gt;&quot;x&quot;&lt;/script&gt;"
+    )
     assert app.esc(None) == "-"
     assert app.display_value(None) == "-"
     assert app.display_value(float("nan")) == "-"
@@ -43,7 +41,9 @@ def test_subject_chart_layout_does_not_override_requested_range():
 
 def test_lfs_pointer_detection(tmp_path):
     pointer = tmp_path / "Results.db"
-    pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 10\n")
+    pointer.write_text(
+        "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 10\n"
+    )
     regular = tmp_path / "normal.db"
     regular.write_bytes(b"SQLite format 3\x00")
     assert app.is_lfs_pointer_file(str(pointer))
@@ -58,7 +58,9 @@ def test_database_connection_rejects_missing_and_pointer_files(tmp_path, monkeyp
         app.get_database_connection()
 
     pointer = tmp_path / "pointer.db"
-    pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 10\n")
+    pointer.write_text(
+        "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 10\n"
+    )
     monkeypatch.setattr(app, "DB_PATH", str(pointer))
     app.get_database_connection.clear()
     with pytest.raises(RuntimeError):

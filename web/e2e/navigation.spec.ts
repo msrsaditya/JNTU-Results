@@ -209,7 +209,9 @@ test("dark mode is the default, theme toggle switches to light, persists across 
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(toggle).toHaveAttribute("aria-label", "Switch to light mode");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  expect(await page.evaluate(() => localStorage.getItem("jntu-theme"))).toBeNull();
+  expect(
+    await page.evaluate(() => localStorage.getItem("jntu-theme")),
+  ).toBeNull();
   const darkBackground = await page.evaluate(
     () => getComputedStyle(document.body).backgroundColor,
   );
