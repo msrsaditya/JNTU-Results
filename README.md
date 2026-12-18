@@ -18,6 +18,7 @@ This is a full-stack data pipeline designed to scrape student results from the J
 | Dashboard | URL | Description |
 | --- | --- | --- |
 | **Next.js Dashboard** (new) | <https://jntugv-results.onrender.com> | Standalone Next.js 16 dashboard (`web/`) hosted on Render's free tier |
+| **Next.js Short Link** | <https://is.gd/jntugv> | Short URL that redirects to the Render Next.js dashboard above |
 | **Streamlit Dashboard** (original) | <https://msrsaditya-jntu-results.hf.space/> | Original Streamlit dashboard (`app.py`) hosted on Hugging Face Spaces |
 | **Streamlit Short Link** | <https://is.gd/jnturesults> | Short URL that redirects to the Hugging Face Streamlit dashboard above |
 
