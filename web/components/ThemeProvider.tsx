@@ -22,8 +22,8 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function readTheme(): Theme {
-  if (typeof document === "undefined") return "light";
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
 function applyTheme(theme: Theme, persist: boolean) {
@@ -39,7 +39,7 @@ function applyTheme(theme: Theme, persist: boolean) {
 function subscribe(callback: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key !== STORAGE_KEY) return;
-    applyTheme(event.newValue === "dark" ? "dark" : "light", false);
+    applyTheme(event.newValue === "light" ? "light" : "dark", false);
   };
   window.addEventListener(CHANGE_EVENT, callback);
   window.addEventListener("storage", onStorage);
@@ -53,7 +53,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(
     subscribe,
     readTheme,
-    () => "light" as const,
+    () => "dark" as const,
   );
 
   const toggleTheme = useCallback(() => {

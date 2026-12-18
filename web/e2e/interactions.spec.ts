@@ -1457,14 +1457,20 @@ test.describe("mobile layout and drawer", () => {
       "false",
     );
 
-    await page.locator(".mobile-actions .theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.reload({ waitUntil: "networkidle" });
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(rail).toHaveAttribute("data-open", "false");
     await expect(page.locator(".mobile-actions .theme-toggle")).toHaveAttribute(
       "aria-label",
       "Switch to light mode",
+    );
+
+    await page.locator(".mobile-actions .theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(rail).toHaveAttribute("data-open", "false");
+    await expect(page.locator(".mobile-actions .theme-toggle")).toHaveAttribute(
+      "aria-label",
+      "Switch to dark mode",
     );
   });
 

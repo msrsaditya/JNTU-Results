@@ -200,60 +200,62 @@ test("desktop sidebar starts open, collapses to an icon rail, and resets on relo
   );
 });
 
-test("dark mode toggle applies a derived theme, persists across reloads, and returns to light", async ({
+test("dark mode is the default, theme toggle switches to light, persists across reloads, and returns to dark", async ({
   page,
 }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const html = page.locator("html");
   const toggle = page.locator(".topbar .theme-toggle");
-  await expect(html).not.toHaveAttribute("data-theme", "dark");
-  const lightBackground = await page.evaluate(
-    () => getComputedStyle(document.body).backgroundColor,
-  );
-  const lightRail = await page
-    .locator(".rail")
-    .evaluate((element) => getComputedStyle(element).backgroundColor);
-
-  await expect(toggle).toHaveAttribute("aria-label", "Switch to dark mode");
-  await toggle.click();
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(toggle).toHaveAttribute("aria-label", "Switch to light mode");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  expect(await page.evaluate(() => localStorage.getItem("jntu-theme"))).toBe(
-    "dark",
-  );
+  expect(await page.evaluate(() => localStorage.getItem("jntu-theme"))).toBeNull();
   const darkBackground = await page.evaluate(
     () => getComputedStyle(document.body).backgroundColor,
   );
   const darkRail = await page
     .locator(".rail")
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(darkBackground).not.toBe(lightBackground);
-  expect(darkRail).not.toBe(lightRail);
+
+  await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-label", "Switch to dark mode");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => localStorage.getItem("jntu-theme"))).toBe(
+    "light",
+  );
+  const lightBackground = await page.evaluate(
+    () => getComputedStyle(document.body).backgroundColor,
+  );
+  const lightRail = await page
+    .locator(".rail")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(lightBackground).not.toBe(darkBackground);
+  expect(lightRail).not.toBe(darkRail);
 
   await page.goto("/semesters", { waitUntil: "networkidle" });
-  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-theme", "light");
   await expect(page.locator("h1")).toHaveText("Semesters");
   await expect(page.locator("canvas")).toHaveCount(4);
   await page.reload({ waitUntil: "networkidle" });
-  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-theme", "light");
   await expect(page.locator(".app-shell")).toHaveAttribute(
     "data-sidebar",
     "open",
   );
   await expect(page.locator(".topbar .theme-toggle")).toHaveAttribute(
     "aria-label",
-    "Switch to light mode",
+    "Switch to dark mode",
   );
 
   await page.locator(".topbar .theme-toggle").click();
-  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(html).toHaveAttribute("data-theme", "dark");
   expect(await page.evaluate(() => localStorage.getItem("jntu-theme"))).toBe(
-    "light",
+    "dark",
   );
   await expect(page.locator(".topbar .theme-toggle")).toHaveAttribute(
     "aria-label",
-    "Switch to dark mode",
+    "Switch to light mode",
   );
 });
 

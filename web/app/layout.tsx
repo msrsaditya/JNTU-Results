@@ -24,7 +24,7 @@ const jetbrainsMono = localFont({
   display: "swap",
 });
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=window.localStorage.getItem("jntu-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=window.localStorage.getItem("jntu-theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();`;
 
 export const metadata: Metadata = {
   title: {
@@ -51,6 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
+      data-theme="dark"
       className={`${archivo.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
