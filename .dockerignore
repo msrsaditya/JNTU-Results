@@ -1,0 +1,21 @@
+.git
+.gitignore
+.gitattributes
+.pytest_cache
+.venv
+**/__pycache__
+*.pyc
+*.pyo
+
+# Host-installed dependencies and build artifacts; the image builds its own.
+web/node_modules
+web/.next
+web/test-results
+web/playwright-report
+web/coverage
+web/tsconfig.tsbuildinfo
+
+# Large local inputs not needed by the web dashboard image.
+Extraction_Output
+JNTU IT.pdf
+Lines of Code.png

@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: jntu-results-dashboard
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: RESULTS_DB_PATH
+        value: /app/Results.db

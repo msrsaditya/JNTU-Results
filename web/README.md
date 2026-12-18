@@ -54,6 +54,38 @@ git lfs install
 git lfs pull
 ```
 
+## Deploy for free on Render (no VPS, no credit card)
+
+The repository includes a multi-stage `Dockerfile`, a `.dockerignore`, and a Render Blueprint (`render.yaml`) configured as a **free Docker web service** in the Singapore region. The image builds the Next.js app on Node.js 22, verifies that `Results.db` is a real SQLite database (not an LFS pointer), and runs the read-only server. Render's free plan provides a `https://<service>.onrender.com` URL with HTTPS, 512 MB RAM, 0.1 CPU, 750 instance hours per month, and 500 build minutes per month. Free services spin down after 15 minutes without traffic and take about a minute to wake.
+
+### Option A: Blueprint (recommended)
+
+1. Sign up at <https://dashboard.render.com/register> using GitHub (no payment method required).
+2. Click **New → Blueprint**.
+3. Connect the `msrsaditya/JNTU-Results` repository, keep branch `main`, and click **Deploy Blueprint**.
+4. Render reads `render.yaml` and creates the `jntu-results-dashboard` free Docker web service. If that name is already taken, change `name` in `render.yaml`, push, and apply the Blueprint again.
+5. When the build finishes, open `https://<service-name>.onrender.com`.
+
+### Option B: Manual web service
+
+1. Click **New → Web Service** and connect `msrsaditya/JNTU-Results`.
+2. Set **Language** to `Docker`, **Branch** to `main`, **Dockerfile Path** to `./Dockerfile`, **Docker Build Context Directory** to `.`, **Region** to `Singapore`, **Instance Type** to `Free`, **Health Check Path** to `/`, and **Auto-Deploy** to `Yes`.
+3. Add the environment variable `RESULTS_DB_PATH=/app/Results.db` (also set in the image).
+4. Click **Create Web Service**.
+
+### Notes and troubleshooting
+
+- Each push to `main` rebuilds and redeploys automatically. `Results.db` is baked into the image and opened read-only, so no disk, volume, or database add-on is needed.
+- Render normally fetches Git LFS content during checkout. If it does not, the Docker build stops at `Results.db is a Git LFS pointer...`. As a fallback, build and push the image from a machine with Docker and `git lfs pull` already run, then deploy it with **New → Web Service → Existing Image**:
+
+  ```bash
+  docker build -t <dockerhub-user>/jntu-results-dashboard:latest .
+  docker push <dockerhub-user>/jntu-results-dashboard:latest
+  ```
+
+  Use `docker.io/<dockerhub-user>/jntu-results-dashboard:latest` as the image URL, the **Free** instance type, health check path `/`, and `RESULTS_DB_PATH=/app/Results.db`.
+- To avoid the one-minute cold start, create a free HTTP monitor (for example UptimeRobot) that requests `https://<service-name>.onrender.com/` every 5 minutes. Keep only one free service awake; a 31-day month is 744 hours, just under the 750-hour monthly allowance.
+
 ## Routes and features
 
 | Route | Purpose |

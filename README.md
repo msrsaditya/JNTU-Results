@@ -164,6 +164,10 @@ npm run start
 
 Use `PORT=3100 npm run start` to choose a different port. Set `RESULTS_DB_PATH` to override the database location (the app resolves `../Results.db`, `./Results.db`, and `../../Results.db` by default). See [`web/README.md`](web/README.md) for routes, features, architecture, and detailed test instructions.
 
+### Free Deployment (Render)
+
+The repository includes a `Dockerfile`, `.dockerignore`, and `render.yaml` for hosting the Next.js dashboard as a **free Render Docker web service** (no VPS, no credit card). After connecting the repo in Render, either click **New → Blueprint** to apply `render.yaml`, or create a Docker web service manually with Dockerfile `./Dockerfile`, build context `.`, instance type `Free`, region `Singapore`, health check path `/`, and auto-deploy enabled. The SQLite database is baked into the image and opened read-only, so no persistent disk is required. Full steps, cold-start behavior, and the prebuilt-image fallback are in [`web/README.md`](web/README.md#deploy-for-free-on-render-no-vps-no-credit-card).
+
 ## Configuration
 
 * **Result Links**: Update the `REGULAR_URLS`, `SUPPLY_URLS`, `MINORS_URLS`, and `HONORS_URLS` dictionaries in `scrape.py` with the specific result URLs for the current batch.
