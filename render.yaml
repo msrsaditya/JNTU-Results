@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: jntugv
+    name: jntugv-results
     runtime: docker
     plan: free
     region: singapore
